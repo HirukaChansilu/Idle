@@ -1,31 +1,74 @@
-import { useEffect, useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
-import "./App.css";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "./context/AuthContext";
+import { loginWithSpotify } from "./lib/auth";
+import api from "./lib/api";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const authContext = useContext(AuthContext)!;
 
-  return (
+  const [userData, setUserData] = useState<{
+    display_name: string;
+    email: string;
+    image: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (authContext.isAuthenticated) {
+        api.get("/me").then((response) => {
+          const data = response.data;
+          setUserData({
+            display_name: data.display_name,
+            email: data.email,
+            image: data.images[0]?.url || "",
+          });
+        });
+      }
+    };
+    fetchUserData();
+  }, [authContext.isAuthenticated]);
+
+  return authContext.isAuthenticated ? (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <div className="flex flex-col items-center justify-center min-h-screen w-full">
+        <h1>Logged in</h1>
+
+        {userData && (
+          <div className="flex flex-col items-center mb-4">
+            {userData.image && (
+              <img
+                src={userData.image}
+                alt={userData.display_name}
+                className="w-16 h-16 rounded-full mb-2"
+              />
+            )}
+            <h2 className="text-xl font-bold">{userData.display_name}</h2>
+            <p className="text-gray-600">{userData.email}</p>
+          </div>
+        )}
+
+        <button
+          className="bg-white/50 px-5 py-2 rounded-2xl"
+          onClick={() => {
+            authContext.logout();
+          }}
+        >
+          Logout
+        </button>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>Auth</button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+    </>
+  ) : (
+    <>
+      <div className="flex flex-col items-center justify-center min-h-screen w-full">
+        <button
+          className="bg-white/50 px-5 py-2 rounded-2xl"
+          onClick={async () => {
+            loginWithSpotify();
+          }}
+        >
+          Auth
+        </button>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
     </>
   );
 }

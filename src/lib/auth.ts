@@ -1,75 +1,131 @@
-const generateRandomString = (length) => {
+import axios from "axios";
+import type { TokenResponse } from "./types";
+import { clearTokenCookie } from "./cookieManager";
+
+const generateRandomString = (length: number) => {
   const possible =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const values = crypto.getRandomValues(new Uint8Array(length));
   return values.reduce((acc, x) => acc + possible[x % possible.length], "");
 };
-
-const codeVerifier = generateRandomString(64);
-
-const sha256 = async (plain) => {
+const sha256 = async (plain: string) => {
   const encoder = new TextEncoder();
   const data = encoder.encode(plain);
   return window.crypto.subtle.digest("SHA-256", data);
 };
 
-const base64encode = (input) => {
+const base64encode = (input: ArrayBuffer) => {
   return btoa(String.fromCharCode(...new Uint8Array(input)))
     .replace(/=/g, "")
     .replace(/\+/g, "-")
     .replace(/\//g, "_");
 };
 
-const hashed = await sha256(codeVerifier);
-const codeChallenge = base64encode(hashed);
+const getAuthUrl = async () => {
+  const codeVerifier = generateRandomString(64);
 
-const clientId = import.meta.env.CLIENT_ID;
-const redirectUri = "https://example.com/";
+  const hashed = await sha256(codeVerifier);
+  const codeChallenge = base64encode(hashed);
 
-const scope = "user-read-private user-read-email";
-const authUrl = new URL("https://accounts.spotify.com/authorize");
+  const clientId = import.meta.env.VITE_CLIENT_ID;
+  const redirectUri = import.meta.env.VITE_REDIRECT_URI;
 
-// generated in the previous step
-// window.localStorage.setItem("code_verifier", codeVerifier);
+  const scope = "user-read-private user-read-email";
+  const authUrl = new URL("https://accounts.spotify.com/authorize");
 
-const params = {
-  response_type: "code",
-  client_id: clientId,
-  scope,
-  code_challenge_method: "S256",
-  code_challenge: codeChallenge,
-  redirect_uri: redirectUri,
+  window.localStorage.setItem("code_verifier", codeVerifier);
+
+  const params = {
+    response_type: "code",
+    client_id: clientId,
+    scope,
+    code_challenge_method: "S256",
+    code_challenge: codeChallenge,
+    redirect_uri: redirectUri,
+  };
+
+  authUrl.search = new URLSearchParams(params).toString();
+
+  return authUrl.toString();
 };
 
-authUrl.search = new URLSearchParams(params).toString();
-// window.location.href = authUrl.toString();
+export const loginWithSpotify = async () => {
+  const authUrl = await getAuthUrl();
+  window.location.href = authUrl;
+};
 
-console.log(authUrl.toString());
+export const getTokensWithCode = async (
+  code: string
+): Promise<TokenResponse> => {
+  const codeVerifier = localStorage.getItem("code_verifier");
 
-// const urlParams = new URLSearchParams(window.location.search);
-// let code = urlParams.get("code");
+  const url = "https://accounts.spotify.com/api/token";
+  const payload = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: {
+      client_id: import.meta.env.VITE_CLIENT_ID,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: import.meta.env.VITE_REDIRECT_URI,
+      code_verifier: codeVerifier,
+    },
+  };
 
-// const getToken = async (code) => {
-//   // stored in the previous step
-//   const codeVerifier = localStorage.getItem("code_verifier");
+  const response = await axios.post(url, payload.body, {
+    headers: payload.headers,
+  });
 
-//   const url = "https://accounts.spotify.com/api/token";
-//   const payload = {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/x-www-form-urlencoded",
-//     },
-//     body: new URLSearchParams({
-//       client_id: clientId,
-//       grant_type: "authorization_code",
-//       code,
-//       redirect_uri: redirectUri,
-//       code_verifier: codeVerifier,
-//     }),
-//   };
+  return {
+    accessToken: response.data.access_token,
+    refreshToken: response.data.refresh_token,
+    expiresAt: Date.now() + response.data.expires_in * 1000,
+  };
+};
 
-//   const body = await fetch(url, payload);
-//   const response = await body.json();
+export const refreshTokens = async (
+  refreshToken: string
+): Promise<TokenResponse> => {
+  const url = "https://accounts.spotify.com/api/token";
 
-//   localStorage.setItem("access_token", response.access_token);
-// };
+  const payload = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: {
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+      client_id: import.meta.env.VITE_CLIENT_ID,
+    },
+  };
+
+  const response = await axios.post(url, payload.body, {
+    headers: payload.headers,
+  });
+
+  return {
+    accessToken: response.data.access_token,
+    refreshToken: response.data.refresh_token,
+    expiresAt: Date.now() + response.data.expires_in * 1000,
+  };
+};
+
+export const checkAndRefreshTokens = async (
+  tokens: TokenResponse
+): Promise<TokenResponse | null> => {
+  if (new Date().getTime() > tokens.expiresAt - 10000 && tokens.refreshToken) {
+    const newTokens = await refreshTokens(tokens.refreshToken).catch((err) => {
+      console.error("Error refreshing tokens:", err);
+      clearTokenCookie();
+
+      throw err;
+    });
+
+    return newTokens;
+  }
+
+  return null;
+};
