@@ -30,7 +30,8 @@ const getAuthUrl = async () => {
   const clientId = import.meta.env.VITE_CLIENT_ID;
   const redirectUri = import.meta.env.VITE_REDIRECT_URI;
 
-  const scope = "user-read-private user-read-email";
+  const scope =
+    "user-read-private user-read-email streaming user-modify-playback-state";
   const authUrl = new URL("https://accounts.spotify.com/authorize");
 
   window.localStorage.setItem("code_verifier", codeVerifier);
