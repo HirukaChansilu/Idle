@@ -1,8 +1,11 @@
 import { useContext, useEffect, useState } from "react";
-import { loginWithSpotify } from "./lib/auth";
-import { Player } from "./Components/Player";
+
 import api from "./lib/api";
-import { AuthContext } from "./context/AuthContext";
+
+import AuthContext from "./context/AuthContext";
+
+import { Player } from "./Components/Player";
+import { Landing } from "./Components/Landing";
 
 function App() {
   const authContext = useContext(AuthContext)!;
@@ -62,16 +65,7 @@ function App() {
     </>
   ) : (
     <>
-      <div className="flex flex-col items-center justify-center min-h-screen w-full">
-        <button
-          className="bg-white/50 px-5 py-2 rounded-2xl"
-          onClick={async () => {
-            loginWithSpotify();
-          }}
-        >
-          Auth
-        </button>
-      </div>
+      <Landing />
     </>
   );
 }

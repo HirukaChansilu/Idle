@@ -1,14 +1,20 @@
 import { useContext } from "react";
+
 import PlayerContext from "../context/PlayerContext";
 
 export const Player = () => {
-  const { player, status, colorPlatte } = useContext(PlayerContext)!;
+  const { player, status, colorPalette, mainColor } =
+    useContext(PlayerContext)!;
 
   return (
     <>
       <div className="p-4 rounded-lg text-white">
+        <div
+          className="w-full h-2"
+          style={{ backgroundColor: mainColor ?? "" }}
+        />
         <div className="flex items-center">
-          {colorPlatte?.map((color, index) => (
+          {colorPalette?.map((color, index) => (
             <div
               key={index}
               style={{ backgroundColor: color }}

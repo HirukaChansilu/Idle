@@ -1,6 +1,7 @@
+import axios from "axios";
+
 import type { TokenResponse } from "./types";
 import { clearTokenCookie, setTokenCookie } from "./cookieManager";
-import axios from "axios";
 
 const generateRandomString = (length: number) => {
   const possible =
