@@ -2,27 +2,22 @@ import { useContext } from "react";
 import PlayerContext from "../context/PlayerContext";
 
 export const Player = () => {
-  const { player, status, colorPlatte, mainColor } = useContext(PlayerContext)!;
+  const { player, status, colorPlatte } = useContext(PlayerContext)!;
 
   return (
     <>
-      <div
-        style={{ background: mainColor ?? "#000" }}
-        className="p-4 rounded-lg text-white"
-      >
-        <h1>Spotify Player</h1>
-
+      <div className="p-4 rounded-lg text-white">
         <div className="flex items-center">
           {colorPlatte?.map((color, index) => (
             <div
               key={index}
               style={{ backgroundColor: color }}
-              className="w-full h-20"
+              className="w-full h-2"
             />
           ))}
         </div>
 
-        {player ? <p>Player is ready</p> : <p>Loading Player...</p>}
+        {player ? <p></p> : <p>Loading Player...</p>}
 
         <p>Track: {status?.track_window.current_track.name}</p>
         <p>

@@ -1,4 +1,10 @@
-import { createContext, useCallback, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import type { TokenResponse } from "../lib/types";
 import {
   clearTokenCookie,
@@ -37,15 +43,16 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (code: string) => {
     const tokens = await getTokensWithCode(code).catch((err) => {
-      console.error("Error during login:", err);
+      console.error("Error during login:", err.response.data);
       throw err;
     });
+
     updateTokens(tokens);
   };
 
   const logout = useCallback(() => {
     updateTokens(null);
-    window.location.href = "/";
+    // window.location.href = "/";
   }, [updateTokens]);
 
   const setLoading = (state: boolean) => {
@@ -56,20 +63,33 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!tokens) return null;
 
     if (Date.now() > tokens.expiresAt - 10000 && tokens.refreshToken) {
-      try {
-        console.log("Token expired, refreshing...");
-        const newTokens = await refreshTokens(tokens.refreshToken);
-        updateTokens(newTokens);
-        return newTokens.accessToken;
-      } catch (error) {
-        console.error("Refresh failed", error);
-        logout();
-        return null;
-      }
+      const newTokens = await refreshTokens(tokens.refreshToken).catch(
+        (err) => {
+          console.error("Error refreshing tokens:", err.response.data);
+          clearTokenCookie();
+          logout();
+          throw err;
+        }
+      );
+
+      updateTokens(newTokens);
+      return newTokens.accessToken;
     }
 
     return tokens.accessToken;
-  }, [tokens, updateTokens, logout]);
+  }, [logout, tokens, updateTokens]);
+
+  useEffect(() => {
+    if (!tokens) return;
+
+    const interval = setTimeout(() => {
+      getValidToken().catch((err) => {
+        console.error("Error getting valid token in interval:", err);
+      });
+    }, tokens.expiresAt - new Date().getTime() - 10000);
+
+    return () => clearTimeout(interval);
+  }, [getValidToken, tokens]);
 
   return (
     <AuthContext.Provider
@@ -88,5 +108,5 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export default AuthContext;
-export { AuthProvider };
+export default AuthProvider;
+export { AuthContext };

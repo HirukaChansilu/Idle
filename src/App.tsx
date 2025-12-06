@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import { loginWithSpotify } from "./lib/auth";
-import api from "./lib/api";
 import { Player } from "./Components/Player";
-import AuthContext from "./context/AuthContext";
+import api from "./lib/api";
+import { AuthContext } from "./context/AuthContext";
 
 function App() {
   const authContext = useContext(AuthContext)!;

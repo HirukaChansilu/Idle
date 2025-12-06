@@ -7,6 +7,8 @@ export const setTokenCookie = (tokens: TokenResponse) => {
 };
 
 export const clearTokenCookie = () => {
+  console.log("Clear local");
+
   localStorage.clear();
 };
 

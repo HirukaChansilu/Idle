@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import AuthContext from "./AuthContext";
-import api from "../lib/api";
 import { getColorPlatte, getMainColor } from "../lib/func";
-
+import MeshContext from "./MeshContext";
+import api from "../lib/api";
+import { AuthContext } from "./AuthContext";
 interface PlayerContextType {
   player: Spotify.Player | null;
   deviceId: string | null;
@@ -20,10 +20,11 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
   const [colorPlatte, setColorPlatte] = useState<string[] | null>(null);
   const [mainColor, setMainColor] = useState<string | null>(null);
 
-  const auth = useContext(AuthContext);
+  const auth = useContext(AuthContext)!;
+  const mesh = useContext(MeshContext)!;
 
   useEffect(() => {
-    if (player) return;
+    if (player || !auth?.isAuthenticated) return;
 
     const initializePlayer = () => {
       const newPlayer = new Spotify.Player({
@@ -53,7 +54,7 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
   }, [auth, player]);
 
   useEffect(() => {
-    if (!player) return;
+    if (!player || !auth?.isAuthenticated) return;
 
     player.addListener("ready", (data) => {
       console.log("Ready with Device ID", data.device_id);
@@ -85,9 +86,11 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       player.disconnect();
     };
-  }, [player]);
+  }, [auth?.isAuthenticated, player]);
 
   useEffect(() => {
+    if (!auth?.isAuthenticated) return;
+
     if (status?.track_window.current_track.album.images[0].url) {
       getColorPlatte(
         status.track_window.current_track.album.images[0].url
@@ -100,7 +103,13 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
         }
       );
     }
-  }, [status?.track_window.current_track.album.images]);
+  }, [auth?.isAuthenticated, status?.track_window.current_track.album.images]);
+
+  useEffect(() => {
+    if (mesh && colorPlatte) {
+      mesh.updateColors(colorPlatte);
+    }
+  }, [mesh, colorPlatte]);
 
   return (
     <PlayerContext.Provider

@@ -1,6 +1,6 @@
-import axios from "axios";
 import type { TokenResponse } from "./types";
 import { clearTokenCookie, setTokenCookie } from "./cookieManager";
+import axios from "axios";
 
 const generateRandomString = (length: number) => {
   const possible =
@@ -75,9 +75,14 @@ export const getTokensWithCode = async (
     },
   };
 
-  const response = await axios.post(url, payload.body, {
-    headers: payload.headers,
-  });
+  const response = await axios
+    .post(url, payload.body, {
+      headers: payload.headers,
+    })
+    .catch((err) => {
+      console.error("Error getting tokens:", err.response.data);
+      throw err;
+    });
 
   return {
     accessToken: response.data.access_token,
@@ -103,9 +108,14 @@ export const refreshTokens = async (
     },
   };
 
-  const response = await axios.post(url, payload.body, {
-    headers: payload.headers,
-  });
+  const response = await axios
+    .post(url, payload.body, {
+      headers: payload.headers,
+    })
+    .catch((err) => {
+      console.error("Error refreshing tokens:", err.response.data);
+      throw err;
+    });
 
   return {
     accessToken: response.data.access_token,
@@ -119,14 +129,12 @@ export const checkAndRefreshTokens = async (
 ): Promise<TokenResponse> => {
   if (new Date().getTime() > tokens.expiresAt - 10000 && tokens.refreshToken) {
     const newTokens = await refreshTokens(tokens.refreshToken).catch((err) => {
-      console.error("Error refreshing tokens:", err);
+      console.error("Error refreshing tokens:", err.response.data);
       clearTokenCookie();
-
       throw err;
     });
 
     setTokenCookie(newTokens);
-
     return newTokens;
   }
 
