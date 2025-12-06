@@ -13,7 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm i && npm run build
+      - run: |
+          printf '%s' "${{ secrets.CONFIG }}" > firebaseconfig.json
+          printf '%s' "${{ secrets.ENV }}" > .env
+        shell: bash
+      - run: npm install
+      - run: npm run build
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
