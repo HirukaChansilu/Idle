@@ -1,69 +1,26 @@
-import { useEffect, useState } from "react";
-import api from "../lib/api";
+import { useContext } from "react";
+import PlayerContext from "../context/PlayerContext";
 
-export const Player = ({ token }: { token: string }) => {
-  const [player, setPlayer] = useState<Spotify.Player | undefined>(undefined);
-  const [status, setStatus] = useState<Spotify.PlaybackState | null>(null);
-
-  useEffect(() => {
-    const initializePlayer = () => {
-      const newPlayer = new Spotify.Player({
-        name: "Idle",
-        getOAuthToken: (cb) => {
-          cb(token);
-        },
-        volume: 0.8,
-      });
-
-      setPlayer(newPlayer);
-    };
-
-    if (window.Spotify) {
-      initializePlayer();
-    } else {
-      window.onSpotifyWebPlaybackSDKReady = initializePlayer;
-
-      if (!document.getElementById("spotify-web-playback-sdk")) {
-        const script = document.createElement("script");
-        script.src = "https://sdk.scdn.co/spotify-player.js";
-        script.async = true;
-        script.id = "spotify-web-playback-sdk";
-        document.body.appendChild(script);
-      }
-    }
-  }, [token]);
-
-  useEffect(() => {
-    if (!player) return;
-
-    player.addListener("ready", (data) => {
-      api.put("/me/player", {
-        device_ids: [data.device_id],
-        play: false,
-      });
-
-      console.log("Ready with Device ID", data.device_id);
-    });
-
-    player.addListener("not_ready", (data) => {
-      console.log("Device ID has gone offline", data.device_id);
-    });
-
-    player.addListener("player_state_changed", (state) => {
-      setStatus(state);
-    });
-
-    player.connect();
-
-    return () => {
-      player.disconnect();
-    };
-  }, [player]);
+export const Player = () => {
+  const { player, status, colorPlatte, mainColor } = useContext(PlayerContext)!;
 
   return (
     <>
-      <div>
+      <div
+        style={{ background: mainColor ?? "#000" }}
+        className="p-4 rounded-lg text-white"
+      >
         <h1>Spotify Player</h1>
+
+        <div className="flex items-center">
+          {colorPlatte?.map((color, index) => (
+            <div
+              key={index}
+              style={{ backgroundColor: color }}
+              className="w-full h-20"
+            />
+          ))}
+        </div>
 
         {player ? <p>Player is ready</p> : <p>Loading Player...</p>}
 

@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from "react";
-import { AuthContext } from "./context/AuthContext";
 import { loginWithSpotify } from "./lib/auth";
 import api from "./lib/api";
 import { Player } from "./Components/Player";
+import AuthContext from "./context/AuthContext";
 
 function App() {
   const authContext = useContext(AuthContext)!;
@@ -48,7 +48,7 @@ function App() {
           </div>
         )}
 
-        <Player token={authContext.accessToken} />
+        <Player />
 
         <button
           className="bg-white/50 px-5 py-2 rounded-2xl"

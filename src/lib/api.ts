@@ -14,12 +14,9 @@ api.interceptors.request.use(async (config) => {
   }
 
   await checkAndRefreshTokens(tokens).then((newTokens) => {
-    if (newTokens) {
-      config.headers.Authorization = `Bearer ${newTokens.accessToken}`;
-    }
+    config.headers.Authorization = `Bearer ${newTokens.accessToken}`;
   });
 
-  config.headers.Authorization = `Bearer ${getTokenCookie()?.accessToken}`;
   return config;
 });
 

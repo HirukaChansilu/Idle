@@ -1,6 +1,6 @@
 import axios from "axios";
 import type { TokenResponse } from "./types";
-import { clearTokenCookie } from "./cookieManager";
+import { clearTokenCookie, setTokenCookie } from "./cookieManager";
 
 const generateRandomString = (length: number) => {
   const possible =
@@ -31,7 +31,7 @@ const getAuthUrl = async () => {
   const redirectUri = import.meta.env.VITE_REDIRECT_URI;
 
   const scope =
-    "user-read-private user-read-email streaming user-modify-playback-state";
+    "user-read-private user-read-email streaming user-modify-playback-state user-read-playback-state";
   const authUrl = new URL("https://accounts.spotify.com/authorize");
 
   window.localStorage.setItem("code_verifier", codeVerifier);
@@ -116,7 +116,7 @@ export const refreshTokens = async (
 
 export const checkAndRefreshTokens = async (
   tokens: TokenResponse
-): Promise<TokenResponse | null> => {
+): Promise<TokenResponse> => {
   if (new Date().getTime() > tokens.expiresAt - 10000 && tokens.refreshToken) {
     const newTokens = await refreshTokens(tokens.refreshToken).catch((err) => {
       console.error("Error refreshing tokens:", err);
@@ -125,8 +125,10 @@ export const checkAndRefreshTokens = async (
       throw err;
     });
 
+    setTokenCookie(newTokens);
+
     return newTokens;
   }
 
-  return null;
+  return tokens;
 };
