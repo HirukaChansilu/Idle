@@ -1,7 +1,19 @@
-import spotifyWhiteLogo from "../assets/Spotify_Primary_Logo_RGB_White.png";
+import { useEffect } from "react";
+import { logEvent } from "firebase/analytics";
+
 import { loginWithSpotify } from "../lib/auth";
+import { analytics } from "../lib/firebase";
+
+import spotifyWhiteLogo from "../assets/Spotify_Primary_Logo_RGB_White.png";
 
 export const Landing = () => {
+  useEffect(() => {
+    logEvent(analytics, "screen_view", {
+      firebase_screen: "Landing",
+      firebase_screen_class: "Landing",
+    });
+  }, []);
+
   return (
     <div className="relative w-full min-h-screen flex flex-col items-center justify-center gap-10">
       <div className="text-center">

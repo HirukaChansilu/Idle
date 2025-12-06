@@ -1,3 +1,7 @@
 ignoredBuiltDependencies:
   - esbuild
   - sharp
+
+onlyBuiltDependencies:
+  - '@firebase/util'
+  - protobufjs
