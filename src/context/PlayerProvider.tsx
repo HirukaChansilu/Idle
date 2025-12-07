@@ -10,13 +10,15 @@ import {
 import { activateDevice, getAvailableDevices } from "../lib/api";
 
 import PlayerContext from "./PlayerContext";
-import type { Device } from "../lib/types";
+import type { Device, Lyrics } from "../lib/types";
+import { getLyrics } from "../lib/lrclib";
 
 const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [player, setPlayer] = useState<Spotify.Player | null>(null);
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [isPlayerReady, setIsPlayerReady] = useState<boolean>(false);
   const [status, setStatus] = useState<Spotify.PlaybackState | null>(null);
+  const [lyrics, setLyrics] = useState<Lyrics | "TrackNotFound" | null>(null);
   const [colorPalette, setColorPalette] = useState<string[] | null>(null);
   const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
 
@@ -108,12 +110,37 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [mesh, colorPalette]);
 
+  useEffect(() => {
+    const getLyricsForCurrentTrack = async () => {
+      console.log("Getting lyrics");
+      setLyrics(null);
+
+      if (!status?.track_window.current_track) {
+        setLyrics(null);
+        return;
+      }
+
+      const lyricsLocal = await getLyrics(status.track_window.current_track);
+      setLyrics(lyricsLocal);
+    };
+
+    const currentTrackId = status?.track_window.current_track.id;
+
+    if (!currentTrackId) {
+      return;
+    }
+
+    getLyricsForCurrentTrack();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status?.track_window.current_track.id]);
+
   return (
     <PlayerContext.Provider
       value={{
         player,
         devices,
         status,
+        lyrics,
         colorPalette,
         mainColor,
         isPlayerReady,

@@ -19,3 +19,10 @@ export interface Device {
   type: string;
   volume_percent: number | null;
 }
+
+export interface Lyrics {
+  spotify_track_id: string;
+  instrumental: boolean;
+  plainLyrics: string;
+  syncedLyrics: string | null;
+}
