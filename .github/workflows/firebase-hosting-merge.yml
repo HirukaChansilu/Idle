@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          printf '%s' "${{ secrets.CONFIG }}" > firebaseconfig.json
-          printf '%s' "${{ secrets.ENV }}" > .env
+          echo "${{ secrets.CONFIG }}" | base64 --decode > firebaseconfig.json
+          echo "${{ secrets.ENV }}" > .env
         shell: bash
       - run: npm install
       - run: npm run build
