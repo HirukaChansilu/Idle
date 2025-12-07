@@ -1,12 +1,7 @@
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import type { TokenResponse } from "../lib/types";
+import useMesh from "../hooks/useMesh";
+import type { TokenResponse, UserData } from "../lib/types";
 import {
   clearTokenCookie,
   getTokenCookie,
@@ -15,14 +10,15 @@ import {
 import { getTokensWithCode, refreshTokens } from "../lib/auth";
 
 import AuthContext from "./AuthContext";
-import MeshContext from "./MeshContext";
+import { getUserData } from "../lib/api";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-  const mesh = useContext(MeshContext)!;
+  const mesh = useMesh();
 
   const [tokens, setTokens] = useState<TokenResponse | null>(() =>
     getTokenCookie()
   );
+  const [userData, setUserData] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const updateTokens = useCallback((newTokens: TokenResponse | null) => {
@@ -47,7 +43,6 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     updateTokens(null);
     mesh.clearColors();
-    window.location.href = "/";
   }, [updateTokens, mesh]);
 
   const setLoading = (state: boolean) => {
@@ -58,13 +53,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (!tokens) return null;
 
     if (Date.now() > tokens.expiresAt - 10000 && tokens.refreshToken) {
-      const newTokens = await refreshTokens(tokens.refreshToken).catch(
-        (err) => {
-          console.error("Error refreshing tokens:", err.response.data);
-          clearTokenCookie();
-          logout();
-          throw err;
-        }
+      const newTokens = await refreshTokens(
+        tokens.refreshToken,
+        tokens.expiresAt
       );
 
       updateTokens(newTokens);
@@ -72,7 +63,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return tokens.accessToken;
-  }, [logout, tokens, updateTokens]);
+  }, [tokens, updateTokens]);
 
   useEffect(() => {
     if (!tokens) return;
@@ -86,12 +77,26 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(interval);
   }, [getValidToken, tokens]);
 
+  useEffect(() => {
+    const fetchUserData = async () => {
+      const data = await getUserData();
+      setUserData(data);
+    };
+
+    if (tokens && !userData) {
+      fetchUserData().catch((err) => {
+        console.error("Error fetching user data:", err);
+      });
+    }
+  }, [tokens, userData]);
+
   return (
     <AuthContext.Provider
       value={{
         accessToken: tokens?.accessToken || null,
         isAuthenticated: !!tokens,
         isLoading,
+        userData,
         setLoading,
         login,
         logout,

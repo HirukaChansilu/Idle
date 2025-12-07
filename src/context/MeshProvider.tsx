@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useMeshGradient } from "@mesh-gradient/react";
 
-import { generateInitialPalette, isSameColorPalette } from "../lib/colors";
+import {
+  generateInitialPalette,
+  getInitialMainColor,
+  isSameColorPalette,
+} from "../lib/colors";
 
 import MeshContext from "./MeshContext";
 
 const MeshProvider = ({ children }: { children: React.ReactNode }) => {
   const { instance } = useMeshGradient();
 
+  const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
   const [colorPaletteLocal, setColorPaletteLocal] = useState<string[]>(
     generateInitialPalette()
   );
@@ -27,8 +32,8 @@ const MeshProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const clearColors = () => {
-    const initialPalette = generateInitialPalette();
-    updateColors(initialPalette);
+    setMainColor(getInitialMainColor());
+    updateColors(generateInitialPalette());
   };
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,6 +51,8 @@ const MeshProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <MeshContext.Provider
       value={{
+        mainColor,
+        colorPalette: colorPaletteLocal,
         canvasRef,
         updateColors,
         clearColors,

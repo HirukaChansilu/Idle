@@ -1,21 +1,27 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { getColorPalette, getMainColor } from "../lib/colors";
-import api from "../lib/api";
+import useAuth from "../hooks/useAuth";
+import useMesh from "../hooks/useMesh";
+import {
+  getColorPalette,
+  getInitialMainColor,
+  getMainColor,
+} from "../lib/colors";
+import { activateDevice, getAvailableDevices } from "../lib/api";
 
-import AuthContext from "./AuthContext";
 import PlayerContext from "./PlayerContext";
-import MeshContext from "./MeshContext";
+import type { Device } from "../lib/types";
 
-const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
+const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [player, setPlayer] = useState<Spotify.Player | null>(null);
-  const [deviceId, setDeviceId] = useState<string | null>(null);
+  const [devices, setDevices] = useState<Device[] | null>(null);
+  const [isPlayerReady, setIsPlayerReady] = useState<boolean>(false);
   const [status, setStatus] = useState<Spotify.PlaybackState | null>(null);
   const [colorPalette, setColorPalette] = useState<string[] | null>(null);
-  const [mainColor, setMainColor] = useState<string | null>(null);
+  const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
 
-  const auth = useContext(AuthContext)!;
-  const mesh = useContext(MeshContext)!;
+  const auth = useAuth();
+  const mesh = useMesh();
 
   useEffect(() => {
     if (player || !auth?.isAuthenticated) return;
@@ -50,21 +56,18 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!player || !auth?.isAuthenticated) return;
 
-    player.addListener("ready", (data) => {
+    player.addListener("ready", async (data) => {
       console.log("Ready with Device ID", data.device_id);
 
-      api.get("/me/player/devices").then((response) => {
-        const id = response.data.devices.find(
-          (device: { name: string }) => device.name === "Idle"
-        ).id;
+      const devicesLocal = await getAvailableDevices();
+      setDevices(devicesLocal);
 
-        setDeviceId(id);
+      const idleId = devicesLocal.find(
+        (device: { name: string }) => device.name === "Idle"
+      )?.id;
 
-        api.put("/me/player", {
-          device_ids: [id],
-          play: false,
-        });
-      });
+      await activateDevice(idleId || data.device_id);
+      setIsPlayerReady(true);
     });
 
     player.addListener("not_ready", ({ device_id }) => {
@@ -107,7 +110,14 @@ const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <PlayerContext.Provider
-      value={{ player, deviceId, status, colorPalette, mainColor }}
+      value={{
+        player,
+        devices,
+        status,
+        colorPalette,
+        mainColor,
+        isPlayerReady,
+      }}
     >
       {children}
     </PlayerContext.Provider>

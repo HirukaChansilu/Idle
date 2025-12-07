@@ -1,20 +1,17 @@
-import { useContext } from "react";
 import { Outlet } from "react-router";
 
-import { getInitialMainColor } from "../lib/colors";
-
-import MeshContext from "../context/MeshContext";
-import PlayerContext from "../context/PlayerContext";
+import useMesh from "../hooks/useMesh";
+import usePlayer from "../hooks/usePlayer";
 
 export default function Root() {
-  const mesh = useContext(MeshContext);
-  const player = useContext(PlayerContext);
+  const mesh = useMesh();
+  const player = usePlayer();
 
   return (
     <div
       className="relative w-full h-full overflow-hidden"
       style={{
-        background: player?.mainColor || getInitialMainColor(),
+        background: player.mainColor,
       }}
     >
       <canvas

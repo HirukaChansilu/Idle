@@ -1,7 +1,6 @@
 import axios from "axios";
 
 import type { TokenResponse } from "./types";
-import { clearTokenCookie, setTokenCookie } from "./cookieManager";
 
 const generateRandomString = (length: number) => {
   const possible =
@@ -93,8 +92,13 @@ export const getTokensWithCode = async (
 };
 
 export const refreshTokens = async (
-  refreshToken: string
+  refreshToken: string,
+  expires_at: number
 ): Promise<TokenResponse> => {
+  if (Date.now() < expires_at - 10000) {
+    throw new Error("Token not expired yet");
+  }
+
   const url = "https://accounts.spotify.com/api/token";
 
   const payload = {
@@ -109,6 +113,8 @@ export const refreshTokens = async (
     },
   };
 
+  console.log("In refresh token now");
+
   const response = await axios
     .post(url, payload.body, {
       headers: payload.headers,
@@ -118,26 +124,11 @@ export const refreshTokens = async (
       throw err;
     });
 
+  console.log("Refreshed Tokens: ", response.data);
+
   return {
     accessToken: response.data.access_token,
     refreshToken: response.data.refresh_token,
     expiresAt: Date.now() + response.data.expires_in * 1000,
   };
-};
-
-export const checkAndRefreshTokens = async (
-  tokens: TokenResponse
-): Promise<TokenResponse> => {
-  if (new Date().getTime() > tokens.expiresAt - 10000 && tokens.refreshToken) {
-    const newTokens = await refreshTokens(tokens.refreshToken).catch((err) => {
-      console.error("Error refreshing tokens:", err.response.data);
-      clearTokenCookie();
-      throw err;
-    });
-
-    setTokenCookie(newTokens);
-    return newTokens;
-  }
-
-  return tokens;
 };

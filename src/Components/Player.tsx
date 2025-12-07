@@ -1,10 +1,7 @@
-import { useContext } from "react";
-
-import PlayerContext from "../context/PlayerContext";
+import usePlayer from "../hooks/usePlayer";
 
 export const Player = () => {
-  const { player, status, colorPalette, mainColor } =
-    useContext(PlayerContext)!;
+  const { player, status, colorPalette, mainColor } = usePlayer();
 
   return (
     <>
