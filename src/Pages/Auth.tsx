@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
 import useAuth from "../hooks/useAuth";
+
 import { Loader } from "../Components/Loader";
 import { BasePage } from "../Components/BasePage";
 

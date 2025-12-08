@@ -1,84 +1,41 @@
 import usePlayer from "../hooks/usePlayer";
 
+import { Controller } from "./Controller";
+import { ProgressBar } from "./ProgressBar";
+import { TopBar } from "./TopBar";
+
 export const Player = () => {
-  const { player, status, colorPalette, mainColor, lyrics } = usePlayer();
+  const { status } = usePlayer();
 
   return (
-    <>
-      <div className="flex">
-        <div className="p-4 rounded-lg text-white">
-          <div
-            className="w-full h-2"
-            style={{ backgroundColor: mainColor ?? "" }}
-          />
-          <div className="flex items-center">
-            {colorPalette?.map((color, index) => (
-              <div
-                key={index}
-                style={{ backgroundColor: color }}
-                className="w-full h-2"
-              />
-            ))}
-          </div>
+    <div className="relative w-full min-h-screen flex flex-col justify-between p-12 gap-10">
+      <TopBar />
 
-          {player ? <p></p> : <p>Loading Player...</p>}
-
-          <p>Id: {status?.track_window.current_track.id}</p>
-          <p>Track: {status?.track_window.current_track.name}</p>
-          <p>
-            Artist:{" "}
-            {status?.track_window.current_track.artists
-              .map((artist) => artist.name)
-              .join(", ")}
-          </p>
-
-          <p>
-            {status?.position} / {status?.duration} ms
-          </p>
-
+      <div className="flex-1 flex gap-12">
+        <div className="w-fit max-w-120 flex-1 flex flex-col items-start justify-end">
           <img
             src={status?.track_window.current_track.album.images[0].url}
-            alt="Album Art"
+            className="rounded-xl w-full"
           />
-
-          <button
-            className="bg-white/20 hover:bg-white/30 hover:cursor-pointer text-black px-4 py-2 rounded-md mr-2 btn-spotify"
-            onClick={() => {
-              player?.previousTrack();
-            }}
-          >
-            &lt;&lt;
-          </button>
-
-          <button
-            className="bg-white/20 hover:bg-white/30 hover:cursor-pointer text-black px-4 py-2 rounded-md mr-2 btn-spotify"
-            onClick={() => {
-              player?.togglePlay();
-            }}
-          >
-            {status?.paused ? "PLAY" : "PAUSE"}
-          </button>
-
-          <button
-            className="bg-white/20 hover:bg-white/30 hover:cursor-pointer text-black px-4 py-2 rounded-md mr-2 btn-spotify"
-            onClick={() => {
-              player?.nextTrack();
-            }}
-          >
-            &gt;&gt;
-          </button>
         </div>
 
-        <div>
-          {lyrics === "TrackNotFound" ? (
-            <p>Lyrics not found.</p>
-          ) : lyrics ? (
-            <pre>{lyrics.syncedLyrics ?? lyrics.plainLyrics}</pre>
-          ) : (
-            <p>Loading lyrics...</p>
-          )}
+        <div className="min-w-96 flex-1 flex flex-col justify-end items-start gap-8 py-8">
+          <div>
+            <div className="text-5xl font-bold">
+              {status?.track_window.current_track.name}
+            </div>
+            <div className="text-2xl opacity-60 font-medium">
+              {status?.track_window.current_track.artists
+                .map((artist) => artist.name)
+                .join(", ")}
+            </div>
+          </div>
+
+          <ProgressBar />
+
+          <Controller />
         </div>
       </div>
-    </>
+    </div>
   );
 };

@@ -26,3 +26,18 @@ export interface Lyrics {
   plainLyrics: string;
   syncedLyrics: string | null;
 }
+
+export interface ContextMetadata {
+  context_description: string;
+  type:
+    | "playlist"
+    | "album"
+    | "artist"
+    | "podcast"
+    | "show"
+    | "audiobook"
+    | "station"
+    | "user"
+    | "search"
+    | null;
+}

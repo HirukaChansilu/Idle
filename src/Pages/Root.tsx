@@ -9,7 +9,7 @@ export default function Root() {
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden"
+      className="relative w-full h-full overflow-hidden transition-colors duration-1000"
       style={{
         background: player.mainColor,
       }}

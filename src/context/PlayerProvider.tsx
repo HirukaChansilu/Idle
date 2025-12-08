@@ -8,19 +8,24 @@ import {
   getMainColor,
 } from "../lib/colors";
 import { activateDevice, getAvailableDevices } from "../lib/api";
+import type { ContextMetadata, Device, Lyrics } from "../lib/types";
+import { getLyrics } from "../lib/lrclib";
 
 import PlayerContext from "./PlayerContext";
-import type { Device, Lyrics } from "../lib/types";
-import { getLyrics } from "../lib/lrclib";
 
 const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [player, setPlayer] = useState<Spotify.Player | null>(null);
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [isPlayerReady, setIsPlayerReady] = useState<boolean>(false);
   const [status, setStatus] = useState<Spotify.PlaybackState | null>(null);
+  const [contextMetadata, setContextMetadata] =
+    useState<ContextMetadata | null>(null);
+  const [progress, setProgress] = useState<number>(0);
   const [lyrics, setLyrics] = useState<Lyrics | "TrackNotFound" | null>(null);
   const [colorPalette, setColorPalette] = useState<string[] | null>(null);
   const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
+
+  const [playbackInterval, setPlaybackInterval] = useState<number>(0);
 
   const auth = useAuth();
   const mesh = useMesh();
@@ -134,6 +139,52 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status?.track_window.current_track.id]);
 
+  useEffect(() => {
+    if (!status?.context.uri) {
+      setContextMetadata(null);
+      return;
+    }
+
+    const type = status.context.uri.split(":")[1] as ContextMetadata["type"];
+
+    setContextMetadata({
+      context_description:
+        (
+          status.context.metadata as unknown as {
+            context_description: string;
+          }
+        ).context_description || "",
+      type: type || null,
+    });
+  }, [status?.context]);
+
+  useEffect(() => {
+    if (status?.position === undefined) return;
+
+    setProgress(status.position);
+
+    if (status.paused || status.position === 0) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setProgress((p) => p + 200);
+    }, 200);
+
+    setPlaybackInterval(interval);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [status?.position, setProgress, status?.paused]);
+
+  const seek = (positionMs: number) => {
+    if (!player) return;
+    clearInterval(playbackInterval);
+    player.seek(positionMs);
+    setProgress(positionMs);
+  };
+
   return (
     <PlayerContext.Provider
       value={{
@@ -141,6 +192,9 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
         devices,
         status,
         lyrics,
+        progress,
+        seek,
+        contextMetadata,
         colorPalette,
         mainColor,
         isPlayerReady,

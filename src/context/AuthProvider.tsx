@@ -8,9 +8,9 @@ import {
   setTokenCookie,
 } from "../lib/cookieManager";
 import { getTokensWithCode, refreshTokens } from "../lib/auth";
+import { getUserData } from "../lib/api";
 
 import AuthContext from "./AuthContext";
-import { getUserData } from "../lib/api";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const mesh = useMesh();
