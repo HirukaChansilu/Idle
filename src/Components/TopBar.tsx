@@ -3,35 +3,40 @@ import usePlayer from "../hooks/usePlayer";
 import { capitalizeFirstLetter } from "../lib/func";
 
 import spotifyWhiteLogo from "../assets/Spotify_Primary_Logo_RGB_White.png";
+import { Ticker } from "./Ticker";
 
 export const TopBar = () => {
   const { userData } = useAuth();
   const { contextMetadata } = usePlayer();
 
   return (
-    <div className="w-full flex items-center justify-between">
-      <div className="flex items-center gap-3">
+    <div className="w-full flex items-center justify-between gap-16">
+      <div className="flex items-center gap-3 flex-1">
         <img
           src={spotifyWhiteLogo}
           alt="Spotify Logo"
           className="w-12 h-12 opacity-60"
         />
 
-        <div className="h-fit">
+        <div className="h-fit w-full">
           <div className="font-medium opacity-60 leading-none">
             Playing from{" "}
             {contextMetadata?.type !== "search" &&
               capitalizeFirstLetter(contextMetadata?.type ?? "")}
           </div>
-          <div className="font-semibold text-2xl opacity-90">
+
+          <Ticker
+            containerStylingClass="w-full"
+            textStylingClass="font-semibold text-2xl opacity-90"
+          >
             {contextMetadata?.type === "search"
               ? "Recent Search"
               : contextMetadata?.context_description}
-          </div>
+          </Ticker>
         </div>
       </div>
 
-      <div>
+      <div className="w-12 h-12">
         {userData && userData.image ? (
           <img
             src={userData.image}

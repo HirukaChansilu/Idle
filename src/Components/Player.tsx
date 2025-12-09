@@ -2,6 +2,7 @@ import usePlayer from "../hooks/usePlayer";
 
 import { Controller } from "./Controller";
 import { ProgressBar } from "./ProgressBar";
+import { Ticker } from "./Ticker";
 import { TopBar } from "./TopBar";
 
 export const Player = () => {
@@ -20,15 +21,15 @@ export const Player = () => {
         </div>
 
         <div className="min-w-96 flex-1 flex flex-col justify-end items-start gap-8 py-8">
-          <div>
-            <div className="text-5xl font-bold">
+          <div className="w-full flex flex-col gap-1">
+            <Ticker textStylingClass="text-5xl font-bold">
               {status?.track_window.current_track.name}
-            </div>
-            <div className="text-2xl opacity-60 font-medium">
+            </Ticker>
+            <Ticker textStylingClass="text-2xl opacity-60 font-medium">
               {status?.track_window.current_track.artists
                 .map((artist) => artist.name)
                 .join(", ")}
-            </div>
+            </Ticker>
           </div>
 
           <ProgressBar />

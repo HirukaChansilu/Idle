@@ -33,11 +33,12 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (player || !auth?.isAuthenticated) return;
 
-    const initializePlayer = () => {
+    const initializePlayer = async () => {
       const newPlayer = new Spotify.Player({
         name: "Idle",
         getOAuthToken: async (cb) => {
-          cb((await auth?.getValidToken()) || "");
+          const authToken = await auth?.getValidToken();
+          cb(authToken!);
         },
         volume: 0.8,
       });
@@ -83,6 +84,18 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
 
     player.addListener("player_state_changed", (state) => {
       setStatus(state);
+    });
+
+    player.addListener("initialization_error", ({ message }) => {
+      console.error("Initialization Error:", message);
+    });
+
+    player.addListener("authentication_error", ({ message }) => {
+      console.error("Authentication Error:", message);
+    });
+
+    player.addListener("account_error", ({ message }) => {
+      console.error("Account Error:", message);
     });
 
     player.connect();
