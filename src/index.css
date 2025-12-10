@@ -3,6 +3,13 @@
 @theme {
   --font-cabinet-grotesk: "CabinetGrotesk", sans-serif;
   --font-satoshi: "Satoshi", sans-serif;
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  button {
+    @apply outline-none;
+  }
 }
 
 :root {
