@@ -1,3 +1,5 @@
+// FIXME: Fix the line height problem
+
 import {
   useCallback,
   useEffect,
@@ -57,10 +59,15 @@ export const Ticker = ({
       }
     };
 
+    const containerElement = containerRef.current;
+    if (!containerElement) return;
+
+    const resizeObserver = new ResizeObserver(checkOverflow);
+    resizeObserver.observe(containerElement);
+
     checkOverflow();
 
-    window.addEventListener("resize", checkOverflow);
-    return () => window.removeEventListener("resize", checkOverflow);
+    return () => resizeObserver.disconnect();
   }, [children]);
 
   useEffect(() => {

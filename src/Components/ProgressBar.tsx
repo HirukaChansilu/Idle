@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import usePlayer from "../hooks/usePlayer";
 import { convertMsToMinutesAndSeconds } from "../lib/func";
 
-export const ProgressBar = () => {
+export const ProgressBar = ({ mini = false }: { mini?: boolean }) => {
   const { status, progress, seek } = usePlayer();
 
   const [isDragging, setIsDragging] = useState(false);
@@ -82,7 +82,11 @@ export const ProgressBar = () => {
 
   return (
     <div className="flex items-center w-full gap-2">
-      <div className="font-bold opacity-80 w-[3.65rem] text-sm lg:text-base">
+      <div
+        className={`font-bold opacity-80 w-[3.65rem] ${
+          mini ? "text-sm" : "text-sm lg:text-base"
+        }`}
+      >
         {convertMsToMinutesAndSeconds(isDragging ? localProgress : progress)}
       </div>
       <div
@@ -97,10 +101,16 @@ export const ProgressBar = () => {
         onTouchMove={(e) => handleInteractionMove(e.touches[0].clientX)}
         onTouchEnd={handleInteractionEnd}
       >
-        <div className="bg-white/20 h-1 lg:h-1.5 w-full rounded-full relative overflow-hidden cursor-pointer">
+        <div
+          className={`bg-white/20 w-full rounded-full relative overflow-hidden cursor-pointer ${
+            mini ? "h-1" : "h-1 lg:h-1.5"
+          }`}
+        >
           <div
             ref={progressFillRef}
-            className="bg-white/80 h-1 lg:h-1.5 rounded-full w-full"
+            className={`bg-white/80 rounded-full w-full ${
+              mini ? "h-1" : "h-1 lg:h-1.5"
+            }`}
             style={{
               transform: `translateX(-${
                 100 -
@@ -112,7 +122,9 @@ export const ProgressBar = () => {
           />
         </div>
       </div>
-      <div className="font-bold opacity-80 w-[3.65rem] text-sm lg:text-base">
+      <div className={`font-bold opacity-80 w-[3.65rem] ${
+        mini ? "text-sm" : "text-sm lg:text-base"
+      }`}>
         {convertMsToMinutesAndSeconds(status?.duration ?? 0)}
       </div>
     </div>

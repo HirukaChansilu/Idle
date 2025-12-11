@@ -22,6 +22,7 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     useState<ContextMetadata | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const [lyrics, setLyrics] = useState<Lyrics | "TrackNotFound" | null>(null);
+  const [showLyrics, setShowLyrics] = useState<boolean>(false);
   const [colorPalette, setColorPalette] = useState<string[] | null>(null);
   const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
 
@@ -37,7 +38,9 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
       const newPlayer = new Spotify.Player({
         name: "Idle",
         getOAuthToken: async (cb) => {
-          const authToken = await auth?.getValidToken();
+          console.log("Refreshing tokens inside player");
+
+          const authToken = await auth.getValidToken();
           cb(authToken!);
         },
         volume: 0.8,
@@ -128,29 +131,30 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [mesh, colorPalette]);
 
-  useEffect(() => {
-    const getLyricsForCurrentTrack = async () => {
-      console.log("Getting lyrics");
-      setLyrics(null);
+  // TODO: Don't fetch lyrics if the current track is the same as before (handle track not found also)
+  // useEffect(() => {
+  //   const getLyricsForCurrentTrack = async () => {
+  //     console.log("Getting lyrics");
+  //     setLyrics(null);
 
-      if (!status?.track_window.current_track) {
-        setLyrics(null);
-        return;
-      }
+  //     if (!status?.track_window.current_track) {
+  //       setLyrics(null);
+  //       return;
+  //     }
 
-      const lyricsLocal = await getLyrics(status.track_window.current_track);
-      setLyrics(lyricsLocal);
-    };
+  //     const lyricsLocal = await getLyrics(status.track_window.current_track);
+  //     setLyrics(lyricsLocal);
+  //   };
 
-    const currentTrackId = status?.track_window.current_track.id;
+  //   const currentTrackId = status?.track_window.current_track.id;
 
-    if (!currentTrackId) {
-      return;
-    }
+  //   if (!currentTrackId || !showLyrics) {
+  //     return;
+  //   }
 
-    getLyricsForCurrentTrack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status?.track_window.current_track.id]);
+  //   getLyricsForCurrentTrack();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [status?.track_window.current_track.id, showLyrics]);
 
   useEffect(() => {
     if (!status?.context.uri) {
@@ -198,6 +202,10 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     setProgress(positionMs);
   };
 
+  const toggleShowLyrics = () => {
+    setShowLyrics((prev) => !prev);
+  };
+
   return (
     <PlayerContext.Provider
       value={{
@@ -205,6 +213,8 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
         devices,
         status,
         lyrics,
+        showLyrics,
+        toggleShowLyrics,
         progress,
         seek,
         contextMetadata,

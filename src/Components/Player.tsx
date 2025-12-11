@@ -1,12 +1,36 @@
+import { useEffect, useState } from "react";
 import usePlayer from "../hooks/usePlayer";
 
-import { Controller } from "./Controller";
-import { ProgressBar } from "./ProgressBar";
-import { Ticker } from "./Ticker";
+import { Lyrics } from "./Lyrics";
+import { PlayerController } from "./PlayerController";
 import { TopBar } from "./TopBar";
 
 export const Player = () => {
-  const { status } = usePlayer();
+  const { status, showLyrics } = usePlayer();
+  const [renderControllers, setRenderControllers] = useState(true);
+  const [renderMiniControllers, setRenderMiniControllers] = useState(false);
+
+  useEffect(() => {
+    const handleRenderControllers = () => {
+      if (showLyrics) {
+        setRenderMiniControllers(true);
+
+        return setTimeout(() => {
+          setRenderControllers(false);
+        }, 600);
+      } else {
+        setRenderControllers(true);
+
+        return setTimeout(() => {
+          setRenderMiniControllers(false);
+        }, 600);
+      }
+    };
+
+    const timeout = handleRenderControllers();
+
+    return () => clearTimeout(timeout);
+  }, [showLyrics]);
 
   return (
     <div className="relative w-full min-h-screen flex flex-col justify-between p-6 xs:p-8 lg:p-12 gap-6 lg:gap-10">
@@ -21,26 +45,35 @@ export const Player = () => {
                 className="h-full w-full object-contain object-center lg:object-bottom"
               />
             </div>
+
+            <div
+              className={`w-full flex flex-col gap-3 text-center transition-all duration-500 ${
+                showLyrics
+                  ? "opacity-100 pt-5 max-h-100"
+                  : "opacity-0 pt-0 max-h-0"
+              }`}
+            >
+              {renderMiniControllers && <PlayerController mini />}
+            </div>
           </div>
         </div>
 
-        <div className="lg:min-w-96 w-full flex-1 xs:flex-none md:flex-1 flex flex-col justify-evenly xs:justify-end md:justify-evenly lg:justify-end items-start gap-6 lg:gap-8 py-8 text-center lg:text-left">
-          <div className="w-full flex flex-col">
-            <Ticker textStylingClass="text-3xl sm:text-4xl lg:text-5xl font-bold">
-              {status?.track_window.current_track.name}
-            </Ticker>
-            <Ticker textStylingClass="text-base sm:text-xl lg:text-2xl opacity-60 font-medium">
-              {status?.track_window.current_track.artists
-                .map((artist) => artist.name)
-                .join(", ")}
-            </Ticker>
+        <div
+          className={`lg:min-w-96 w-full flex flex-col justify-evenly xs:justify-end md:justify-evenly lg:justify-end items-start text-center lg:text-left transition-all duration-500 ${
+            showLyrics ? "flex-1 lg:flex-3" : "flex-1 xs:flex-none md:flex-1"
+          }`}
+        >
+          <Lyrics />
+
+          <div
+            className={`w-full flex flex-col gap-8 transition-all duration-500 ${
+              showLyrics
+                ? "opacity-0 py-0 max-h-0"
+                : "opacity-100 py-8 max-h-120"
+            }`}
+          >
+            {renderControllers && <PlayerController />}
           </div>
-
-          <ProgressBar />
-
-          <Controller />
-
-          {/* <div className="xs:hidden" /> */}
         </div>
       </div>
     </div>
