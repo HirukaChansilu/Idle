@@ -37,14 +37,13 @@ export const Player = () => {
       <TopBar />
 
       <div className="flex-1 flex flex-col md:flex-row gap-6 lg:gap-12">
-        <div className="relative w-full md:w-fit lg:max-w-120 xs:flex-1 md:flex-none lg:flex-1 flex flex-col items-start justify-end min-h-60 md:h-[calc(100vh-8rem)] lg:h-auto md:aspect-square lg:aspect-none">
-          <div className="xs:absolute md:static lg:absolute inset-0 w-full h-full flex flex-col justify-center lg:justify-end items-center">
-            <div className="rounded-xl overflow-hidden">
-              <img
-                src={status?.track_window.current_track.album.images[0].url}
-                className="h-full w-full object-contain object-center lg:object-bottom"
-              />
-            </div>
+        <div className="relative w-full md:w-fit lg:max-w-120 xs:flex-1 md:flex-none lg:flex-1 flex flex-col items-start justify-end min-h-60 md:h-[calc(100vh-7rem)] lg:h-auto md:aspect-square lg:aspect-none">
+          <div className="xs:absolute md:static lg:absolute inset-0 w-full h-full flex flex-col justify-end xs:items-center lg:items-stretch bg-amber-400">
+            <div className="rounded-xl overflow-hidden aspect-square xs:h-full lg:h-auto bg-cyan-400" />
+            {/* <img
+              src={status?.track_window.current_track.album.images[0].url}
+              className="h-full w-full"
+            /> */}
 
             <div
               className={`w-full flex flex-col gap-3 text-center transition-all duration-500 ${
@@ -53,26 +52,34 @@ export const Player = () => {
                   : "opacity-0 pt-0 max-h-0"
               }`}
             >
-              {renderMiniControllers && <PlayerController mini />}
+              {
+                // renderMiniControllers &&
+
+                <PlayerController mini />
+              }
             </div>
           </div>
         </div>
 
         <div
-          className={`lg:min-w-96 w-full flex flex-col justify-evenly xs:justify-end md:justify-evenly lg:justify-end items-start text-center lg:text-left transition-all duration-500 ${
+          className={`lg:min-w-96 w-full flex flex-col xs:justify-end md:justify-evenly lg:justify-end items-start text-center lg:text-left transition-all duration-500 ${
             showLyrics ? "flex-1 lg:flex-3" : "flex-1 xs:flex-none md:flex-1"
           }`}
         >
           <Lyrics />
 
           <div
-            className={`w-full flex flex-col gap-8 transition-all duration-500 ${
+            className={`w-full flex-1 flex flex-col justify-center gap-8 transition-all duration-500 ${
               showLyrics
                 ? "opacity-0 py-0 max-h-0"
                 : "opacity-100 py-8 max-h-120"
             }`}
           >
-            {renderControllers && <PlayerController />}
+            {
+              // renderControllers &&
+
+              <PlayerController />
+            }
           </div>
         </div>
       </div>
