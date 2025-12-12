@@ -33,20 +33,13 @@ export const activateDevice = async (deviceId: string) => {
 };
 
 export const getUserData = async (): Promise<UserData> => {
-  // const response = await api.get("/me");
-
-  // return {
-  //   display_name: response.data.display_name,
-  //   email: response.data.email,
-  //   image: response.data.images[0]?.url || "",
-  //   product: response.data.product,
-  // };
+  const response = await api.get("/me");
 
   return {
-    display_name: "Test User",
-    email: "",
-    image: "",
-    product: "premium",
+    display_name: response.data.display_name,
+    email: response.data.email,
+    image: response.data.images[0]?.url || "",
+    product: response.data.product,
   };
 };
 

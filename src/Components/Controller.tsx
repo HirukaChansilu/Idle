@@ -19,7 +19,7 @@ const PlayerButton = ({
     <button
       className={`transition-opacity duration-300 flex items-center justify-center cursor-pointer ${
         active ? "opacity-100" : "opacity-40"
-      } ${mini ? "w-10 h-10" : "w-20 h-20"}`}
+      } ${mini ? "w-6 h-6 xs:w-10 xs:h-10" : "w-20 h-20"}`}
       onClick={onClick}
     >
       {icon ?? (
@@ -27,8 +27,8 @@ const PlayerButton = ({
           className={`material-symbols-rounded ${
             mini
               ? small
-                ? "text-xl!"
-                : "text-4xl!"
+                ? "text-base! xs:text-xl!"
+                : "text-2xl! xs:text-4xl!"
               : small
               ? "text-3xl!"
               : "text-6xl!"
@@ -47,7 +47,7 @@ export const Controller = ({ mini = false }: { mini?: boolean }) => {
   return (
     <div
       className={`flex justify-center items-center w-full ${
-        mini ? "gap-2" : "gap-5"
+        mini ? "gap-4 xs:gap-2" : "gap-5"
       }`}
     >
       <PlayerButton
@@ -64,6 +64,7 @@ export const Controller = ({ mini = false }: { mini?: boolean }) => {
         }}
         mini={mini}
       />
+
       <PlayerButton
         icon_name={status?.paused ? "play_arrow" : "pause"}
         onClick={() => {
@@ -71,6 +72,7 @@ export const Controller = ({ mini = false }: { mini?: boolean }) => {
         }}
         mini={mini}
       />
+
       <PlayerButton
         icon_name="skip_next"
         onClick={() => {

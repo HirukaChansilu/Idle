@@ -49,7 +49,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(state);
   };
 
-  const getValidToken = useCallback(async () => {
+  const getValidToken = async () => {
     if (!tokens) return null;
 
     console.log(
@@ -57,12 +57,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       tokens,
       "expires at: ",
       new Date(tokens.expiresAt),
-      "inside getvalidtoken"
+      "inside getValidToken"
     );
 
     if (Date.now() > tokens.expiresAt - 10000 && tokens.refreshToken) {
-      updateTokens(null);
-
       console.log("Token expired, refreshing...");
       const newTokens = await refreshTokens(
         tokens.refreshToken,
@@ -70,24 +68,15 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       );
 
       updateTokens(newTokens);
+
+      console.log("returning new token: ", newTokens);
+
       return newTokens.accessToken;
     }
 
     console.log("Token is still valid:", tokens.accessToken);
     return tokens.accessToken;
-  }, [tokens, updateTokens]);
-
-  useEffect(() => {
-    if (!tokens) return;
-
-    const interval = setTimeout(() => {
-      getValidToken().catch((err) => {
-        console.error("Error getting valid token in interval:", err);
-      });
-    }, tokens.expiresAt - new Date().getTime() - 10000);
-
-    return () => clearTimeout(interval);
-  }, [getValidToken, tokens]);
+  };
 
   useEffect(() => {
     const fetchUserData = async () => {

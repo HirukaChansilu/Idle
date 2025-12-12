@@ -10,9 +10,9 @@ import {
 import { activateDevice, getAvailableDevices } from "../lib/api";
 import type { ContextMetadata, Device, Lyrics } from "../lib/types";
 import { getLyrics } from "../lib/lrclib";
+import { getTokenCookie } from "../lib/cookieManager";
 
 import PlayerContext from "./PlayerContext";
-import { getTokenCookie } from "../lib/cookieManager";
 
 const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [player, setPlayer] = useState<Spotify.Player | null>(null);
@@ -140,29 +140,29 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
   }, [mesh, colorPalette]);
 
   // TODO: Don't fetch lyrics if the current track is the same as before (handle track not found also)
-  // useEffect(() => {
-  //   const getLyricsForCurrentTrack = async () => {
-  //     console.log("Getting lyrics");
-  //     setLyrics(null);
+  useEffect(() => {
+    const getLyricsForCurrentTrack = async () => {
+      console.log("Getting lyrics");
+      setLyrics(null);
 
-  //     if (!status?.track_window.current_track) {
-  //       setLyrics(null);
-  //       return;
-  //     }
+      if (!status?.track_window.current_track) {
+        setLyrics(null);
+        return;
+      }
 
-  //     const lyricsLocal = await getLyrics(status.track_window.current_track);
-  //     setLyrics(lyricsLocal);
-  //   };
+      const lyricsLocal = await getLyrics(status.track_window.current_track);
+      setLyrics(lyricsLocal);
+    };
 
-  //   const currentTrackId = status?.track_window.current_track.id;
+    const currentTrackId = status?.track_window.current_track.id;
 
-  //   if (!currentTrackId || !showLyrics) {
-  //     return;
-  //   }
+    if (!currentTrackId || !showLyrics) {
+      return;
+    }
 
-  //   getLyricsForCurrentTrack();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [status?.track_window.current_track.id, showLyrics]);
+    getLyricsForCurrentTrack();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status?.track_window.current_track.id, showLyrics]);
 
   useEffect(() => {
     if (!status?.context.uri) {

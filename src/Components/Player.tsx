@@ -38,45 +38,40 @@ export const Player = () => {
 
       <div className="flex-1 flex flex-col md:flex-row gap-6 lg:gap-12">
         <div
-          className={`relative w-full md:w-fit lg:max-w-120 md:flex-none lg:flex-1 flex flex-col items-start justify-end md:min-h-60 md:h-[calc(100vh-7rem)] lg:h-auto md:aspect-square lg:aspect-none transition-all duration-500 ${
+          className={`relative w-full md:w-fit lg:max-w-120 md:flex-none lg:flex-1 flex flex-col items-start justify-end md:min-h-60 md:h-[calc(100vh-8rem)] lg:h-auto md:aspect-square lg:aspect-none transition-all duration-500 ${
             showLyrics ? "xs:flex-none" : "xs:flex-1"
           }`}
         >
           <div
-            className={`lg:absolute flex-1 md:flex-none inset-0 w-full h-full flex md:flex-col justify-center md:justify-end xs:items-center lg:items-stretch md:gap-0 transition-all duration-500 bg-purple-400 ${
-              showLyrics ? "gap-5" : "gap-0"
+            className={`lg:absolute flex-1 md:flex-none inset-0 w-full h-full flex md:flex-col justify-center md:justify-end xs:items-center lg:items-stretch md:gap-0 transition-all duration-500 ${
+              showLyrics ? "gap-2 xs:gap-5" : "gap-0"
             }`}
           >
             <div
-              className={`rounded-xl overflow-hidden aspect-square md:h-full lg:h-auto lg:w-full transition-all duration-500 bg-cyan-400 ${
+              className={`rounded-xl overflow-hidden aspect-square md:h-full lg:h-auto lg:w-full transition-all duration-500 bg-no-repeat bg-center bg-contain ${
                 showLyrics
-                  ? "h-48"
-                  : "h-[calc(100vh-27.5rem)] delay-500 md:delay-0"
+                  ? "w-28 xs:h-48 xs:w-auto"
+                  : "w-[calc(100vw-2rem)] xs:w-auto xs:h-[calc(100vh-27.5rem)] delay-600 md:delay-0"
               }`}
+              style={{
+                backgroundImage: `url(${status?.track_window.current_track.album.images[0].url})`,
+              }}
             />
-            {/* <img
-              src={status?.track_window.current_track.album.images[0].url}
-              className="h-full w-full"
-            /> */}
 
             <div
-              className={`w-full flex flex-col gap-3 text-center transition-all duration-500 ${
+              className={`w-full flex-1 md:flex-none flex flex-col gap-2 xs:gap-3 text-center transition-all duration-500 ${
                 showLyrics
-                  ? "opacity-100 pt-5 max-w-180 md:max-w-none md:max-h-100 flex-1 md:flex-none delay-500 md:delay-0"
-                  : "opacity-0 pt-0 max-w-0 md:max-w-none md:max-h-0 flex-0"
+                  ? "opacity-100 xs:pt-5 max-w-180 md:max-w-none md:max-h-100 delay-600 md:delay-0"
+                  : "opacity-0 pt-0 max-w-0 md:max-w-none md:max-h-0"
               }`}
             >
-              {
-                // renderMiniControllers &&
-
-                <PlayerController mini />
-              }
+              {renderMiniControllers && <PlayerController mini />}
             </div>
           </div>
         </div>
 
         <div
-          className={`lg:min-w-96 w-full flex flex-col xs:justify-end md:justify-evenly lg:justify-end items-start text-center lg:text-left transition-all duration-500 ${
+          className={`lg:min-w-96 w-full md:h-[calc(100vh-8rem)] lg:h-auto flex flex-col xs:justify-end md:justify-evenly lg:justify-end items-start text-center lg:text-left transition-all duration-500 ${
             showLyrics ? "flex-1 lg:flex-3" : "flex-1 xs:flex-none md:flex-1"
           }`}
         >
@@ -89,11 +84,7 @@ export const Player = () => {
                 : "opacity-100 py-8 max-h-120"
             }`}
           >
-            {
-              // renderControllers &&
-
-              <PlayerController />
-            }
+            {renderControllers && <PlayerController />}
           </div>
         </div>
       </div>

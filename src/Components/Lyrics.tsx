@@ -5,13 +5,13 @@ export const Lyrics = () => {
 
   return (
     <div
-      className={`bg-red-400 relative w-full overflow-hidden flex-1 transition-all duration-500 ${
+      className={`relative w-full overflow-hidden flex-1 transition-all duration-500 ${
         showLyrics
-          ? "opacgity-100 max-h-300 lg:max-h-none"
-          : "opgacity-0 max-h-0 lg:max-h-none"
+          ? "opacity-100 max-h-300 lg:max-h-none"
+          : "opacity-0 max-h-0 lg:max-h-none"
       }`}
     >
-      <div className="absolute inset-0 w-full h-full">
+      <div className="absolute inset-0 w-full h-full whitespace-pre-wrap text-left overflow-scroll">
         {lyrics
           ? lyrics === "TrackNotFound"
             ? "Lyrics not found for this track."

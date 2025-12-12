@@ -11,14 +11,14 @@ export const PlayerController = ({ mini = false }: { mini?: boolean }) => {
       <div className="w-full flex flex-col">
         <Ticker
           textStylingClass={`${
-            mini ? "text-2xl" : "text-3xl sm:text-4xl lg:text-5xl"
+            mini ? "text-lg xs:text-2xl" : "text-3xl sm:text-4xl lg:text-5xl"
           } font-bold`}
         >
           {status?.track_window.current_track.name}
         </Ticker>
         <Ticker
           textStylingClass={`${
-            mini ? "text-sm" : "text-base sm:text-xl lg:text-2xl"
+            mini ? "text-xs xs:text-sm" : "text-base sm:text-xl lg:text-2xl"
           } opacity-60 font-medium`}
         >
           {status?.track_window.current_track.artists

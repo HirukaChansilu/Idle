@@ -14,10 +14,10 @@ export default function Root() {
         background: player.mainColor,
       }}
     >
-      {/* <canvas
+      <canvas
         ref={mesh?.canvasRef}
         className="absolute inset-0 w-full h-full z-10 opacity-60"
-      /> */}
+      />
 
       <div className="absolute inset-0 w-full h-full bg-black/20 z-15" />
 
