@@ -80,14 +80,15 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const fetchUserData = async () => {
-      const data = await getUserData();
+      const data = await getUserData().catch((err) => {
+        console.error("Error fetching user data:", err.response.data);
+        return null;
+      });
       setUserData(data);
     };
 
     if (tokens && !userData) {
-      fetchUserData().catch((err) => {
-        console.error("Error fetching user data:", err);
-      });
+      fetchUserData();
     }
   }, [tokens, userData]);
 

@@ -11,12 +11,12 @@ export const Lyrics = () => {
           : "opacity-0 max-h-0 lg:max-h-none"
       }`}
     >
-      <div className="absolute inset-0 w-full h-full whitespace-pre-wrap text-left overflow-scroll">
+      <div className="absolute inset-0 w-full h-full whitespace-pre-wrap text-left overflow-y-scroll">
         {lyrics
-          ? lyrics === "TrackNotFound"
-            ? "Lyrics not found for this track."
-            : lyrics.syncedLyrics || lyrics.plainLyrics
-          : "loading"}
+          ? lyrics.syncedLyrics ||
+            lyrics.plainLyrics ||
+            "No lyrics found for this track."
+          : "Loading"}
       </div>
     </div>
   );

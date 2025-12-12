@@ -6,7 +6,7 @@ interface PlayerContextType {
   player: Spotify.Player | null;
   devices: Device[] | null;
   status: Spotify.PlaybackState | null;
-  lyrics: Lyrics | "TrackNotFound" | null;
+  lyrics: Lyrics | null;
   showLyrics: boolean;
   toggleShowLyrics: () => void;
   progress: number;

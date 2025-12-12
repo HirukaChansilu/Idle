@@ -38,7 +38,7 @@ export const Player = () => {
 
       <div className="flex-1 flex flex-col md:flex-row gap-6 lg:gap-12">
         <div
-          className={`relative w-full md:w-fit lg:max-w-120 md:flex-none lg:flex-1 flex flex-col items-start justify-end md:min-h-60 md:h-[calc(100vh-8rem)] lg:h-auto md:aspect-square lg:aspect-none transition-all duration-500 ${
+          className={`relative w-full md:w-fit lg:max-w-120 md:flex-none lg:flex-1 flex flex-col items-start justify-end md:min-h-60 md:h-[calc(100vh-7.5rem)] lg:h-auto md:aspect-square lg:aspect-none transition-all duration-500 ${
             showLyrics ? "xs:flex-none" : "xs:flex-1"
           }`}
         >

@@ -22,8 +22,8 @@ export interface Device {
 
 export interface Lyrics {
   spotify_track_id: string;
-  instrumental: boolean;
-  plainLyrics: string;
+  instrumental: boolean | null;
+  plainLyrics: string | null;
   syncedLyrics: string | null;
 }
 

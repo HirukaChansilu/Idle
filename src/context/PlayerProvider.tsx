@@ -22,7 +22,7 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [contextMetadata, setContextMetadata] =
     useState<ContextMetadata | null>(null);
   const [progress, setProgress] = useState<number>(0);
-  const [lyrics, setLyrics] = useState<Lyrics | "TrackNotFound" | null>(null);
+  const [lyrics, setLyrics] = useState<Lyrics | null>(null);
   const [showLyrics, setShowLyrics] = useState<boolean>(false);
   const [colorPalette, setColorPalette] = useState<string[] | null>(null);
   const [mainColor, setMainColor] = useState<string>(getInitialMainColor());
@@ -139,7 +139,6 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [mesh, colorPalette]);
 
-  // TODO: Don't fetch lyrics if the current track is the same as before (handle track not found also)
   useEffect(() => {
     const getLyricsForCurrentTrack = async () => {
       console.log("Getting lyrics");
@@ -156,7 +155,11 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
 
     const currentTrackId = status?.track_window.current_track.id;
 
-    if (!currentTrackId || !showLyrics) {
+    if (
+      !currentTrackId ||
+      !showLyrics ||
+      lyrics?.spotify_track_id === currentTrackId
+    ) {
       return;
     }
 

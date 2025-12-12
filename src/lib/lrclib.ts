@@ -11,7 +11,7 @@ const lrclib = axios.create({
 
 const getLyricsByTrackSignature = async (
   track: Spotify.Track
-): Promise<Lyrics | "TrackNotFound"> => {
+): Promise<Lyrics> => {
   const response = await lrclib
     .get("/get", {
       params: {
@@ -34,7 +34,12 @@ const getLyricsByTrackSignature = async (
     });
 
   if (response === "TrackNotFound") {
-    return "TrackNotFound";
+    return {
+      spotify_track_id: track.id ?? "",
+      instrumental: null,
+      plainLyrics: null,
+      syncedLyrics: null,
+    };
   } else {
     const data = (response as AxiosResponse).data;
 
@@ -47,9 +52,7 @@ const getLyricsByTrackSignature = async (
   }
 };
 
-const searchTrackLyrics = async (
-  track: Spotify.Track
-): Promise<Lyrics | "TrackNotFound"> => {
+const searchTrackLyrics = async (track: Spotify.Track): Promise<Lyrics> => {
   const response = await lrclib.get("/search", {
     params: {
       track_name: parameterSafe(track.name),
@@ -59,7 +62,12 @@ const searchTrackLyrics = async (
   });
 
   if (response.data.length === 0) {
-    return "TrackNotFound";
+    return {
+      spotify_track_id: track.id ?? "",
+      instrumental: null,
+      plainLyrics: null,
+      syncedLyrics: null,
+    };
   }
 
   const data = response.data[0];
@@ -72,11 +80,9 @@ const searchTrackLyrics = async (
   };
 };
 
-export const getLyrics = async (
-  track: Spotify.Track
-): Promise<Lyrics | "TrackNotFound"> => {
+export const getLyrics = async (track: Spotify.Track): Promise<Lyrics> => {
   let lyrics = await getLyricsByTrackSignature(track);
-  if (lyrics === "TrackNotFound") {
+  if (!lyrics.plainLyrics && !lyrics.syncedLyrics) {
     lyrics = await searchTrackLyrics(track);
   }
   return lyrics;
