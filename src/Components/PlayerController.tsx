@@ -8,7 +8,7 @@ export const PlayerController = ({ mini = false }: { mini?: boolean }) => {
 
   return (
     <>
-      <div className="w-full flex flex-col">
+      <div className={`w-full flex flex-col ${mini ? "" : "lg:gap-1"}`}>
         <Ticker
           textStylingClass={`${
             mini ? "text-lg xs:text-2xl" : "text-3xl sm:text-4xl lg:text-5xl"
@@ -16,6 +16,7 @@ export const PlayerController = ({ mini = false }: { mini?: boolean }) => {
         >
           {status?.track_window.current_track.name}
         </Ticker>
+
         <Ticker
           textStylingClass={`${
             mini ? "text-xs xs:text-sm" : "text-base sm:text-xl lg:text-2xl"

@@ -1,5 +1,3 @@
-// FIXME: Fix the line height problem
-
 import {
   useCallback,
   useEffect,
@@ -49,7 +47,7 @@ export const Ticker = ({
           setIsOverflowing(true);
           setScrollDistance(distance);
 
-          const calculatedDuration = ((distance / speed) * 1000) / 0.375;
+          const calculatedDuration = (distance / speed) * 1000;
           setDuration(calculatedDuration);
         } else {
           setIsOverflowing(false);
@@ -78,7 +76,7 @@ export const Ticker = ({
 
       return setTimeout(() => {
         setAnimate(false);
-      }, duration + 1000);
+      }, duration * 2 + 6000);
     };
 
     const timeout = update();
@@ -106,7 +104,9 @@ export const Ticker = ({
       style={{
         animation:
           isOverflowing && animate
-            ? `animate-text-mask-left ${duration}ms linear`
+            ? `animate-text-mask-left 1000ms linear forwards, animate-text-mask-left-reverse 1000ms linear ${
+                duration * 2 + 4000
+              }ms forwards`
             : "none",
       }}
     >
@@ -119,13 +119,17 @@ export const Ticker = ({
         style={{
           animation:
             isOverflowing && animate
-              ? `animate-text-mask-right ${duration}ms linear`
+              ? `animate-text-mask-right 1000ms linear ${
+                  duration + 1000
+                }ms forwards, animate-text-mask-right-reverse 1000ms linear ${
+                  duration + 3000
+                }ms forwards`
               : "none",
         }}
       >
         <div
           ref={containerRef}
-          className={`relative overflow-hidden whitespace-nowrap w-full ${textStylingClass} ${
+          className={`relative whitespace-nowrap w-full ${textStylingClass} ${
             containerStylingClass || ""
           }`}
           onMouseEnter={() => {
@@ -149,7 +153,9 @@ export const Ticker = ({
                 "--scroll-distance": `-${scrollDistance}px`,
                 animation:
                   isOverflowing && animate
-                    ? `scroll-text ${duration}ms linear`
+                    ? `scroll-text ${duration}ms linear 1000ms forwards, scroll-text-reverse ${duration}ms linear ${
+                        duration + 4000
+                      }ms forwards`
                     : "none",
               } as CSSProperties
             }
