@@ -7,7 +7,7 @@ export const Lyrics = () => {
     <div
       className={`bg-red-400 relative w-full overflow-hidden flex-1 transition-all duration-500 ${
         showLyrics
-          ? "opacgity-100 max-h-100 lg:max-h-none"
+          ? "opacgity-100 max-h-300 lg:max-h-none"
           : "opgacity-0 max-h-0 lg:max-h-none"
       }`}
     >

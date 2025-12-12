@@ -37,9 +37,23 @@ export const Player = () => {
       <TopBar />
 
       <div className="flex-1 flex flex-col md:flex-row gap-6 lg:gap-12">
-        <div className="relative w-full md:w-fit lg:max-w-120 xs:flex-1 md:flex-none lg:flex-1 flex flex-col items-start justify-end min-h-60 md:h-[calc(100vh-7rem)] lg:h-auto md:aspect-square lg:aspect-none">
-          <div className="xs:absolute md:static lg:absolute inset-0 w-full h-full flex flex-col justify-end xs:items-center lg:items-stretch bg-amber-400">
-            <div className="rounded-xl overflow-hidden aspect-square xs:h-full lg:h-auto bg-cyan-400" />
+        <div
+          className={`relative w-full md:w-fit lg:max-w-120 md:flex-none lg:flex-1 flex flex-col items-start justify-end md:min-h-60 md:h-[calc(100vh-7rem)] lg:h-auto md:aspect-square lg:aspect-none transition-all duration-500 ${
+            showLyrics ? "xs:flex-none" : "xs:flex-1"
+          }`}
+        >
+          <div
+            className={`lg:absolute flex-1 md:flex-none inset-0 w-full h-full flex md:flex-col justify-center md:justify-end xs:items-center lg:items-stretch md:gap-0 transition-all duration-500 bg-purple-400 ${
+              showLyrics ? "gap-5" : "gap-0"
+            }`}
+          >
+            <div
+              className={`rounded-xl overflow-hidden aspect-square md:h-full lg:h-auto lg:w-full transition-all duration-500 bg-cyan-400 ${
+                showLyrics
+                  ? "h-48"
+                  : "h-[calc(100vh-27.5rem)] delay-500 md:delay-0"
+              }`}
+            />
             {/* <img
               src={status?.track_window.current_track.album.images[0].url}
               className="h-full w-full"
@@ -48,8 +62,8 @@ export const Player = () => {
             <div
               className={`w-full flex flex-col gap-3 text-center transition-all duration-500 ${
                 showLyrics
-                  ? "opacity-100 pt-5 max-h-100"
-                  : "opacity-0 pt-0 max-h-0"
+                  ? "opacity-100 pt-5 max-w-180 md:max-w-none md:max-h-100 flex-1 md:flex-none delay-500 md:delay-0"
+                  : "opacity-0 pt-0 max-w-0 md:max-w-none md:max-h-0 flex-0"
               }`}
             >
               {

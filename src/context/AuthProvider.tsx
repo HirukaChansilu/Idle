@@ -52,7 +52,18 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const getValidToken = useCallback(async () => {
     if (!tokens) return null;
 
+    console.log(
+      "Got token",
+      tokens,
+      "expires at: ",
+      new Date(tokens.expiresAt),
+      "inside getvalidtoken"
+    );
+
     if (Date.now() > tokens.expiresAt - 10000 && tokens.refreshToken) {
+      updateTokens(null);
+
+      console.log("Token expired, refreshing...");
       const newTokens = await refreshTokens(
         tokens.refreshToken,
         tokens.expiresAt
@@ -62,6 +73,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       return newTokens.accessToken;
     }
 
+    console.log("Token is still valid:", tokens.accessToken);
     return tokens.accessToken;
   }, [tokens, updateTokens]);
 

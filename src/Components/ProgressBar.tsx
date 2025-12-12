@@ -84,7 +84,7 @@ export const ProgressBar = ({ mini = false }: { mini?: boolean }) => {
     <div className="flex items-center w-full gap-2">
       <div
         className={`font-bold opacity-80 w-[3.65rem] ${
-          mini ? "text-sm" : "text-sm lg:text-base"
+          mini ? "text-xs" : "text-sm lg:text-base"
         }`}
       >
         {convertMsToMinutesAndSeconds(isDragging ? localProgress : progress)}
@@ -122,9 +122,11 @@ export const ProgressBar = ({ mini = false }: { mini?: boolean }) => {
           />
         </div>
       </div>
-      <div className={`font-bold opacity-80 w-[3.65rem] ${
-        mini ? "text-sm" : "text-sm lg:text-base"
-      }`}>
+      <div
+        className={`font-bold opacity-80 w-[3.65rem] ${
+          mini ? "text-xs" : "text-sm lg:text-base"
+        }`}
+      >
         {convertMsToMinutesAndSeconds(status?.duration ?? 0)}
       </div>
     </div>

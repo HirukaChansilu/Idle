@@ -113,16 +113,20 @@ export const refreshTokens = async (
     },
   };
 
-  console.log("In refresh token now");
+  console.log(
+    "In refresh token now with token: ",
+    refreshToken,
+    "expires at: ",
+    new Date(expires_at)
+  );
 
-  const response = await axios
-    .post(url, payload.body, {
-      headers: payload.headers,
-    })
-    .catch((err) => {
-      console.error("Error refreshing tokens:", err.response.data);
-      throw err;
-    });
+  const response = await axios.post(url, payload.body, {
+    headers: payload.headers,
+  });
+  // .catch((err) => {
+  //   console.error("Error refreshing tokens:", err.response.data);
+  //   throw err;
+  // });
 
   console.log("Refreshed Tokens: ", response.data);
 

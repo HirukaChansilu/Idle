@@ -12,6 +12,7 @@ import type { ContextMetadata, Device, Lyrics } from "../lib/types";
 import { getLyrics } from "../lib/lrclib";
 
 import PlayerContext from "./PlayerContext";
+import { getTokenCookie } from "../lib/cookieManager";
 
 const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const [player, setPlayer] = useState<Spotify.Player | null>(null);
@@ -38,9 +39,16 @@ const PlayerProvider = ({ children }: { children: ReactNode }) => {
       const newPlayer = new Spotify.Player({
         name: "Idle",
         getOAuthToken: async (cb) => {
-          console.log("Refreshing tokens inside player");
-
           const authToken = await auth.getValidToken();
+          const localStorageToken = getTokenCookie();
+
+          console.log("Got auth token for cb: ", authToken);
+          console.log("Stuff in local storage: ", localStorageToken);
+          console.log(
+            "local storage one will expire at: ",
+            new Date(localStorageToken?.expiresAt || "")
+          );
+
           cb(authToken!);
         },
         volume: 0.8,
