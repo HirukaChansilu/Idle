@@ -29,8 +29,6 @@ export const Lyrics = () => {
     }
   };
 
-  console.log(scrolling);
-
   // TODO: cleanup
   useEffect(() => {
     setScrolling(false);
@@ -58,29 +56,25 @@ export const Lyrics = () => {
               scrollableDivRef={scrollableDivRef}
               scrolling={scrolling}
             />
+          ) : lyrics.plainLyrics ? (
+            <>
+              <div className="h-12" />
+              <div className="opacity-60">{lyrics.plainLyrics}</div>
+            </>
           ) : (
-            (
-              <>
-                <div className="h-20" />
-                <div className="opacity-60">{lyrics.plainLyrics}</div>
-              </>
-            ) || (
-              <>
-                <div className="h-20" />
-                <div className="opacity-60">
-                  No lyrics found for this track.
-                </div>
-              </>
-            )
+            <>
+              <div className="h-10" />
+              <div className="opacity-60">No lyrics found for this track.</div>
+            </>
           )
         ) : (
           <>
-            <div className="h-20" />
+            <div className="h-10" />
             <div className="opacity-60">Loading</div>
           </>
         )}
 
-        <div className="h-20" />
+        <div className="h-12" />
       </div>
     </div>
   );
