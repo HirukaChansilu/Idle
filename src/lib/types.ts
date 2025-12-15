@@ -41,3 +41,8 @@ export interface ContextMetadata {
     | "search"
     | null;
 }
+
+export interface SyncedLyricLine {
+  startTimeMs: number;
+  words: string;
+}

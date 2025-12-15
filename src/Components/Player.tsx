@@ -48,15 +48,18 @@ export const Player = () => {
             }`}
           >
             <div
-              className={`rounded-xl overflow-hidden aspect-square md:h-full lg:h-auto lg:w-full transition-all duration-500 bg-no-repeat bg-center bg-contain ${
+              className={`overflow-hidden aspect-square md:h-full lg:h-auto lg:w-full transition-all duration-500 ${
                 showLyrics
                   ? "w-28 xs:h-48 xs:w-auto"
                   : "w-[calc(100vw-2rem)] xs:w-auto xs:h-[calc(100vh-27.5rem)] delay-600 md:delay-0"
               }`}
-              style={{
-                backgroundImage: `url(${status?.track_window.current_track.album.images[0].url})`,
-              }}
-            />
+            >
+              <img
+                src={status?.track_window.current_track.album.images[0].url}
+                alt="Album Art"
+                className="w-full h-full object-contain object-center rounded-xl"
+              />
+            </div>
 
             <div
               className={`w-full flex-1 md:flex-none flex flex-col gap-2 xs:gap-3 text-center transition-all duration-500 ${
