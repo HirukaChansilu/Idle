@@ -43,7 +43,7 @@ export const Lyrics = () => {
       }`}
     >
       <div
-        className="absolute inset-0 w-full h-full whitespace-pre-wrap text-left overflow-y-scroll font-bold text-xl lg:text-2xl mask-[linear-gradient(to_bottom,transparent,black_5rem,black_calc(100%-5rem),transparent)] mask-no-repeat"
+        className="absolute inset-0 w-full h-full whitespace-pre-wrap text-left overflow-y-scroll font-bold text-xl lg:text-3xl mask-[linear-gradient(to_bottom,transparent,black_5rem,black_calc(100%-5rem),transparent)] mask-no-repeat"
         ref={scrollableDivRef}
         onScroll={handleUserScroll}
         onWheel={handleInteractionStart}
@@ -51,11 +51,14 @@ export const Lyrics = () => {
       >
         {lyrics ? (
           lyrics.syncedLyrics ? (
-            <SyncedLyrics
-              syncedLyrics={lyrics.syncedLyrics}
-              scrollableDivRef={scrollableDivRef}
-              scrolling={scrolling}
-            />
+            <>
+              <div className="h-6" />
+              <SyncedLyrics
+                syncedLyrics={lyrics.syncedLyrics}
+                scrollableDivRef={scrollableDivRef}
+                scrolling={scrolling}
+              />
+            </>
           ) : lyrics.plainLyrics ? (
             <>
               <div className="h-12" />

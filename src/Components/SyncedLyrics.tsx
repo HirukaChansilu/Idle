@@ -67,7 +67,7 @@ export const SyncedLyrics = ({
       {lines.map((line, index) => (
         <div
           key={index}
-          className={`transition-all duration-300 origin-left cursor-pointer px-2 py-0.5 ${
+          className={`transition-all duration-300 origin-left cursor-pointer px-2 py-1 lg:py-2 ${
             index === activeLineIndex
               ? "opacity-100"
               : "opacity-40 translate-x-2 rounded-lg hover:bg-white/10 scale-95"
